@@ -1,0 +1,329 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Audiométrie – Moyennes OD/OG</title>
+<meta name="color-scheme" content="light dark" />
+<style>
+  :root{
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --text: #0b1220;
+    --muted: #5f6675;
+    --primary: #0a84ff;
+    --primary-ink: #fff;
+    --border: #e6e8ef;
+    --ok: #16a34a;
+    --warn: #ef4444;
+    --shadow: 0 8px 24px rgba(9, 30, 66, .08);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root{
+      --bg: #0f1115;
+      --card: #171a21;
+      --text: #e6eaf2;
+      --muted: #9aa3b2;
+      --primary: #4da3ff;
+      --primary-ink: #0f1115;
+      --border: #262a33;
+      --shadow: 0 8px 24px rgba(0,0,0,.45);
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background: radial-gradient(1200px 800px at 10% -10%, rgba(77,163,255,.12), transparent 60%),
+                radial-gradient(1000px 600px at 110% 10%, rgba(77,163,255,.10), transparent 60%),
+                var(--bg);
+    color:var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    padding:24px;
+  }
+  .container{
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    margin-bottom: 18px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px;
+  }
+  .logo{
+    width:42px; height:42px; border-radius:12px;
+    background: linear-gradient(135deg, var(--primary), #6dd5ff);
+    box-shadow: var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .logo::after{
+    content:"";
+    position:absolute; inset:10px;
+    border-radius:8px;
+    background: radial-gradient(closest-side, rgba(255,255,255,.85), transparent 70%);
+    mix-blend-mode: screen; opacity:.35;
+  }
+  h1{ margin:0; font-size: clamp(20px, 3vw, 28px); letter-spacing: .2px; }
+  .sub{ color:var(--muted); font-size:14px; margin-top:2px; }
+
+  .grid{
+    display:grid; gap:18px;
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding:16px;
+  }
+  .span-12{ grid-column: span 12; }
+  .span-6{ grid-column: span 6; }
+  @media (max-width: 860px){
+    .span-6{ grid-column: span 12; }
+  }
+
+  fieldset{
+    border:none; margin:0; padding:0;
+  }
+  .fieldset-title{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 10px;
+  }
+  .badge{
+    background: rgba(77,163,255,.14); color: var(--primary);
+    font-weight:600; font-size:12px; padding:4px 8px; border-radius:999px;
+    border:1px solid rgba(77,163,255,.25);
+  }
+
+  .freq-grid{
+    display:grid; gap:10px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .input{
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .label{
+    font-size:13px; color:var(--muted); letter-spacing:.2px;
+  }
+  input[type="number"]{
+    appearance: textfield;
+  }
+  input{
+    width:100%;
+    padding:12px 12px;
+    border:1px solid var(--border);
+    background:transparent;
+    border-radius:12px;
+    color:var(--text);
+    outline:none;
+    transition: border .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  input:focus{
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(77,163,255,.18);
+  }
+  .error input{
+    border-color: var(--warn);
+    box-shadow: 0 0 0 4px rgba(239,68,68,.14);
+  }
+
+  .actions{
+    display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;
+  }
+  .btn{
+    appearance:none; border:1px solid var(--border); background:transparent;
+    padding:12px 16px; border-radius:12px; cursor:pointer; font-weight:600;
+  }
+  .btn.primary{
+    background: var(--primary); color: var(--primary-ink); border-color: transparent;
+  }
+  .btn.ghost{
+    background: transparent;
+  }
+
+  .result{
+    display:grid; gap:10px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  @media (max-width: 860px){
+    .result{ grid-template-columns: 1fr; }
+  }
+  .result-card{
+    border:1px dashed var(--border);
+    border-radius: 12px; padding:12px;
+    background: linear-gradient(180deg, rgba(77,163,255,.06), transparent);
+  }
+  .result-title{ font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .result-value{ font-size:24px; font-weight:700; letter-spacing:.3px; }
+  .muted{ color:var(--muted); }
+
+  footer{
+    margin-top: 18px; color:var(--muted); font-size:12px; text-align:center;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Audiométrie – Moyennes OD/OG</h1>
+          <div class="sub">Moyennes simples & pondérées (500–4000&nbsp;Hz)</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- OD -->
+      <div class="card span-6">
+        <div class="fieldset-title">
+          <strong>Oreille droite (OD)</strong>
+          <span class="badge">Entrer 4 seuils</span>
+        </div>
+        <fieldset class="freq-grid">
+          <div class="input" id="g-od1">
+            <label class="label" for="od1">500 Hz</label>
+            <input id="od1" type="number" inputmode="decimal" placeholder="dB HL" />
+          </div>
+          <div class="input" id="g-od2">
+            <label class="label" for="od2">1000 Hz</label>
+            <input id="od2" type="number" inputmode="decimal" placeholder="dB HL" />
+          </div>
+          <div class="input" id="g-od3">
+            <label class="label" for="od3">2000 Hz</label>
+            <input id="od3" type="number" inputmode="decimal" placeholder="dB HL" />
+          </div>
+          <div class="input" id="g-od4">
+            <label class="label" for="od4">4000 Hz</label>
+            <input id="od4" type="number" inputmode="decimal" placeholder="dB HL" />
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- OG -->
+      <div class="card span-6">
+        <div class="fieldset-title">
+          <strong>Oreille gauche (OG)</strong>
+          <span class="badge">Entrer 4 seuils</span>
+        </div>
+        <fieldset class="freq-grid">
+          <div class="input" id="g-og1">
+            <label class="label" for="og1">500 Hz</label>
+            <input id="og1" type="number" inputmode="decimal" placeholder="dB HL" />
+          </div>
+          <div class="input" id="g-og2">
+            <label class="label" for="og2">1000 Hz</label>
+            <input id="og2" type="number" inputmode="decimal" placeholder="dB HL" />
+          </div>
+          <div class="input" id="g-og3">
+            <label class="label" for="og3">2000 Hz</label>
+            <input id="og3" type="number" inputmode="decimal" placeholder="dB HL" />
+          </div>
+          <div class="input" id="g-og4">
+            <label class="label" for="og4">4000 Hz</label>
+            <input id="og4" type="number" inputmode="decimal" placeholder="dB HL" />
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Actions -->
+      <div class="card span-12">
+        <div class="actions">
+          <button class="btn primary" onclick="calc()">Calculer</button>
+          <button class="btn ghost" onclick="resetAll()">Effacer</button>
+        </div>
+      </div>
+
+      <!-- Résultats -->
+      <div class="card span-12">
+        <div class="result">
+          <div class="result-card">
+            <div class="result-title">Moyennes simples</div>
+            <div class="muted">OD : <span id="m-od">--</span></div>
+            <div class="muted">OG : <span id="m-og">--</span></div>
+            <div class="result-value" id="m-avg">--</div>
+          </div>
+
+          <div class="result-card">
+            <div class="result-title">Moyennes pondérées (2–4–3–1) / 10</div>
+            <div class="muted">OD : <span id="w-od">--</span></div>
+            <div class="muted">OG : <span id="w-og">--</span></div>
+            <div class="result-value" id="w-avg">--</div>
+          </div>
+
+          <div class="result-card">
+            <div class="result-title">Rappel des fréquences</div>
+            <div class="muted">500, 1000, 2000, 4000 Hz</div>
+            <div class="muted">Unités attendues : dB HL</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © Jean Khoury 2025 -- Tous droits réservés
+    </footer>
+  </div>
+
+<script>
+  // Persistance simple (garde la dernière saisie tant que l'onglet reste ouvert)
+  const ids = ["od1","od2","od3","od4","og1","og2","og3","og4"];
+  function $(id){ return document.getElementById(id); }
+  function markError(groupId, on=true){
+    const el = document.getElementById(groupId);
+    if(!el) return;
+    if(on) el.classList.add('error'); else el.classList.remove('error');
+  }
+  function read(prefix){
+    const vals = [1,2,3,4].map(i => {
+      const raw = $(prefix + i).value.trim().replace(',', '.');
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : NaN;
+    });
+    // marque les erreurs
+    [1,2,3,4].forEach((i, idx) => markError(`g-${prefix}${i}`, Number.isNaN(vals[idx])));
+    if (vals.some(v => Number.isNaN(v))) throw new Error(`Complète ${prefix.toUpperCase()} (4 valeurs).`);
+    return vals;
+  }
+  function avg(a){ return a.reduce((s,x)=>s+x,0)/a.length; }
+  function weighted([a,b,c,d]){ return (2*a + 4*b + 3*c + d)/10; }
+  function f(x){ return Number.isFinite(x) ? x.toFixed(1) : '--'; }
+
+  function calc(){
+    try{
+      // clear error styles
+      ["g-od1","g-od2","g-od3","g-od4","g-og1","g-og2","g-og3","g-og4"].forEach(id => markError(id,false));
+
+      const OD = read('od');
+      const OG = read('og');
+
+      const mOD = avg(OD), mOG = avg(OG), mBoth = (mOD + mOG)/2;
+      const wOD = weighted(OD), wOG = weighted(OG), wBoth = (wOD + wOG)/2;
+
+      $('m-od').textContent = f(mOD);
+      $('m-og').textContent = f(mOG);
+      $('m-avg').textContent = `Moyenne des 2 : ${f(mBoth)}`;
+
+      $('w-od').textContent = f(wOD);
+      $('w-og').textContent = f(wOG);
+      $('w-avg').textContent = `Moyenne des 2 : ${f(wBoth)}`;
+    } catch(e){
+      // petite alerte claire
+      alert(e.message);
+    }
+  }
+  function resetAll(){
+    ids.forEach(id => { $(id).value = ""; });
+    ["g-od1","g-od2","g-od3","g-od4","g-og1","g-og2","g-og3","g-og4"].forEach(id => markError(id,false));
+    $('m-od').textContent = '--';
+    $('m-og').textContent = '--';
+    $('m-avg').textContent = '--';
+    $('w-od').textContent = '--';
+    $('w-og').textContent = '--';
+    $('w-avg').textContent = '--';
+  }
+</script>
+</body>
+</html>
